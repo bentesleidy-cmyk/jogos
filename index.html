@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos</title>
+<meta name="claude:search" content="Site roxo chamado Jogos com sete minijogos grátis para jogar no navegador: jogo da velha, memória, cobrinha, pedra papel tesoura, adivinhe o número, teste de reflexo e acerte o alvo. Escolha um jogo na grade de cartões e jogue no computador ou no celular. Parece um pequeno portal de jogos casuais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: divertido, rápido, para jogar na hora
+   IDEA: fliperama de bolso, cada cartão é uma ficha de jogo
+   PICTURE: os próprios jogos, grandes, no centro da tela
+   COLOUR and TYPE: roxo profundo #1c0a33, violeta #8b5cf6, lilás #c4b5fd, amarelo #fde047 de destaque; Fredoka + Nunito
+   LAYOUT: título, grade de cartões; ao abrir, o jogo ocupa a tela com botão voltar */
+:root{color-scheme:dark;--bg:#1c0a33;--bg2:#2a1150;--card:#341a60;--line:#4c2a85;--v:#8b5cf6;--l:#c4b5fd;--ink:#f5f0ff;--mut:#b9a8e0;--y:#fde047;--ok:#4ade80;--bad:#fb7185}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1100px;margin:0 auto}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.05}
+.hero h1{font-size:clamp(48px,10vw,96px);font-weight:700;color:var(--ink)}
+.hero h1 span{color:var(--l)}
+.hero p{color:var(--mut);font-size:18px;margin:10px 0 0;max-width:52ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;margin-top:32px}
+.gc{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:12px;transition:transform .15s,border-color .15s,background .15s;min-height:200px}
+.gc:hover{transform:translateY(-4px);border-color:var(--v);background:#3d1f70}
+.gc .ic{width:64px;height:64px;border-radius:18px;background:var(--bg2);display:grid;place-items:center}
+.gc .ic svg{width:40px;height:40px}
+.gc h3{font-size:22px}
+.gc p{margin:0;color:var(--mut);font-size:15px}
+.gc .go{margin-top:auto;font-weight:800;color:var(--y);font-size:15px}
+.view{display:none}.view.on{display:block}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.back{background:var(--bg2);border:2px solid var(--line);color:var(--ink);border-radius:14px;padding:10px 18px;min-height:44px;font-weight:800}
+.top h2{font-size:clamp(28px,5vw,44px)}
+.panel{background:var(--bg2);border:2px solid var(--line);border-radius:26px;padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;align-items:center;gap:18px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.st{background:var(--card);border-radius:14px;padding:8px 16px;font-weight:800;color:var(--mut);font-size:14px}
+.st b{color:var(--ink);font-size:18px;margin-left:4px}
+.msg{font-family:Fredoka,sans-serif;font-size:24px;text-align:center;min-height:1.3em}
+.btn{background:var(--v);color:#fff;border:0;border-radius:14px;padding:12px 22px;min-height:44px;font-weight:800;font-size:16px}
+.btn.alt{background:var(--card);border:2px solid var(--line)}
+.btn:hover{filter:brightness(1.12)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* velha */
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,360px)}
+.ttt button{aspect-ratio:1;background:var(--card);border:2px solid var(--line);border-radius:18px;font:700 clamp(40px,12vw,64px) Fredoka,sans-serif;color:var(--ink)}
+.ttt button.x{color:var(--y)}.ttt button.o{color:var(--l)}.ttt button.win{background:var(--v);border-color:var(--l)}
+/* memória */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,440px)}
+.mem button{aspect-ratio:1;border:0;border-radius:16px;background:var(--v);font-size:clamp(28px,8vw,44px);perspective:600px;position:relative;color:transparent;transition:transform .3s,background .3s}
+.mem button::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 32px Fredoka,sans-serif;color:var(--l)}
+.mem button.up{background:var(--ink);color:initial;transform:rotateY(180deg) scaleX(-1)}
+.mem button.up::after,.mem button.done::after{content:none}
+.mem button.done{background:#3b2a5c;color:initial;opacity:.75}
+/* cobrinha */
+.cv{width:min(100%,420px);aspect-ratio:1;background:#12061f;border-radius:18px;border:2px solid var(--line);touch-action:none;display:block}
+.pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,52px);gap:8px}
+.pad button{background:var(--card);border:2px solid var(--line);color:var(--ink);border-radius:14px;font-size:22px;font-weight:800}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* ppt */
+.ppt{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.ppt button{width:110px;height:110px;border-radius:24px;background:var(--card);border:2px solid var(--line);font-size:48px;display:grid;place-items:center;gap:0}
+.ppt button small{display:block;font:700 14px Nunito,sans-serif;color:var(--mut)}
+.ppt button:hover{border-color:var(--v)}
+.vs{display:flex;align-items:center;gap:24px;font-size:64px}
+.vs span{font:700 22px Fredoka,sans-serif;color:var(--mut)}
+/* número */
+.num{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.num input{width:140px;font:700 28px Fredoka,sans-serif;text-align:center;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:8px;min-height:56px}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:440px}
+.hist span{background:var(--card);border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px}
+/* reflexo */
+.rx{width:min(100%,520px);height:300px;border-radius:24px;border:0;font:700 clamp(22px,5vw,32px) Fredoka,sans-serif;color:#fff;background:var(--v);padding:20px}
+.rx.wait{background:#b42358}.rx.go{background:#16a34a}
+/* alvo */
+.wm{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,380px)}
+.wm button{aspect-ratio:1;border-radius:50%;background:#12061f;border:3px solid var(--line);position:relative;overflow:hidden}
+.wm button.on::before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,var(--y) 0 22%,var(--bad) 23% 45%,var(--y) 46% 66%,var(--bad) 67%);animation:pop .15s ease-out}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.gc,.mem button{transition:none}.wm button.on::before{animation:none}}
+footer{color:#7a68a8;font-size:13px;text-align:center;padding:10px 16px 40px}
+</style>
+</head>
+<body>
+
+<section class="view on band" id="home">
+  <div class="hero">
+    <h1>Jo<span>gos</span></h1>
+    <p>Sete jogos grátis para jogar agora, no computador ou no celular. Escolha um e divirta-se.</p>
+  </div>
+  <div class="grid" id="cards"></div>
+</section>
+
+<section class="view band" id="velha">
+  <div class="top"><button class="back">← Voltar</button><h2>Jogo da Velha</h2></div>
+  <div class="panel">
+    <div class="row"><button class="btn alt" id="tMode">Modo: contra o computador</button></div>
+    <div class="stats"><div class="st">X <b id="tX">0</b></div><div class="st">Empates <b id="tE">0</b></div><div class="st">O <b id="tO">0</b></div></div>
+    <div class="msg" id="tMsg"></div>
+    <div class="ttt" id="ttt"></div>
+    <button class="btn" id="tNew">Nova partida</button>
+  </div>
+</section>
+
+<section class="view band" id="memoria">
+  <div class="top"><button class="back">← Voltar</button><h2>Jogo da Memória</h2></div>
+  <div class="panel">
+    <div class="stats"><div class="st">Jogadas <b id="mMov">0</b></div><div class="st">Pares <b id="mPar">0/8</b></div><div class="st">Recorde <b id="mBest">–</b></div></div>
+    <div class="msg" id="mMsg">Encontre os pares!</div>
+    <div class="mem" id="mem"></div>
+    <button class="btn" id="mNew">Embaralhar de novo</button>
+  </div>
+</section>
+
+<section class="view band" id="cobrinha">
+  <div class="top"><button class="back">← Voltar</button><h2>Cobrinha</h2></div>
+  <div class="panel">
+    <div class="stats"><div class="st">Pontos <b id="sSc">0</b></div><div class="st">Recorde <b id="sBest">0</b></div></div>
+    <div class="msg" id="sMsg">Use as setas, WASD ou deslize o dedo</div>
+    <canvas class="cv" id="cv" width="420" height="420"></canvas>
+    <div class="pad"><button class="u" data-d="0,-1" aria-label="Cima">↑</button><button class="l" data-d="-1,0" aria-label="Esquerda">←</button><button class="d" data-d="0,1" aria-label="Baixo">↓</button><button class="r" data-d="1,0" aria-label="Direita">→</button></div>
+    <button class="btn" id="sGo">Começar</button>
+  </div>
+</section>
+
+<section class="view band" id="ppt">
+  <div class="top"><button class="back">← Voltar</button><h2>Pedra, Papel, Tesoura</h2></div>
+  <div class="panel">
+    <div class="stats"><div class="st">Você <b id="pV">0</b></div><div class="st">Empates <b id="pE">0</b></div><div class="st">Computador <b id="pC">0</b></div></div>
+    <div class="vs"><div id="pYou">❔</div><span>x</span><div id="pCpu">❔</div></div>
+    <div class="msg" id="pMsg">Faça sua escolha</div>
+    <div class="ppt" id="pBtns"></div>
+  </div>
+</section>
+
+<section class="view band" id="numero">
+  <div class="top"><button class="back">← Voltar</button><h2>Adivinhe o Número</h2></div>
+  <div class="panel">
+    <div class="stats"><div class="st">Tentativas <b id="nT">0</b></div><div class="st">Recorde <b id="nBest">–</b></div></div>
+    <div class="msg" id="nMsg">Pensei em um número de 1 a 100</div>
+    <form class="num" id="nForm"><input id="nIn" type="number" min="1" max="100" inputmode="numeric" aria-label="Seu palpite" placeholder="?"><button class="btn">Chutar</button></form>
+    <div class="hist" id="nHist"></div>
+    <button class="btn alt" id="nNew">Novo número</button>
+  </div>
+</section>
+
+<section class="view band" id="reflexo">
+  <div class="top"><button class="back">← Voltar</button><h2>Teste de Reflexo</h2></div>
+  <div class="panel">
+    <div class="stats"><div class="st">Último <b id="rLast">–</b></div><div class="st">Recorde <b id="rBest">–</b></div></div>
+    <button class="rx" id="rx">Clique para começar</button>
+    <p style="margin:0;color:var(--mut);text-align:center">Espere ficar <b style="color:var(--ok)">verde</b> e clique o mais rápido que puder.</p>
+  </div>
+</section>
+
+<section class="view band" id="alvo">
+  <div class="top"><button class="back">← Voltar</button><h2>Acerte o Alvo</h2></div>
+  <div class="panel">
+    <div class="stats"><div class="st">Pontos <b id="aSc">0</b></div><div class="st">Tempo <b id="aT">30</b></div><div class="st">Recorde <b id="aBest">0</b></div></div>
+    <div class="msg" id="aMsg">Acerte o máximo de alvos em 30 segundos</div>
+    <div class="wm" id="wm"></div>
+    <button class="btn" id="aGo">Começar</button>
+  </div>
+</section>
+
+<footer>Jogos · feito para testar e se divertir</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("jg-"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("jg-"+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- menu ---------- */
+const ICON={
+velha:'<svg viewBox="0 0 40 40" fill="none" stroke-width="4" stroke-linecap="round"><path d="M14 4v32M26 4v32M4 14h32M4 26h32" stroke="#8b5cf6"/><path d="M6 6l5 5M11 6l-5 5" stroke="#fde047"/><circle cx="31" cy="31" r="3.5" stroke="#c4b5fd"/></svg>',
+memoria:'<svg viewBox="0 0 40 40"><rect x="3" y="6" width="15" height="20" rx="3" fill="#8b5cf6"/><rect x="22" y="14" width="15" height="20" rx="3" fill="#f5f0ff"/><circle cx="29.5" cy="24" r="4" fill="#fb7185"/></svg>',
+cobrinha:'<svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32h12V20h14V8" stroke="#4ade80" stroke-width="6"/><circle cx="32" cy="8" r="2" fill="#1c0a33"/><circle cx="8" cy="10" r="3.5" fill="#fb7185"/></svg>',
+ppt:'<svg viewBox="0 0 40 40"><circle cx="12" cy="26" r="8" fill="#c4b5fd"/><rect x="18" y="6" width="16" height="20" rx="2" fill="#f5f0ff"/><path d="M24 30l10 6M24 36l10-6" stroke="#fde047" stroke-width="3" stroke-linecap="round"/></svg>',
+numero:'<svg viewBox="0 0 40 40"><text x="20" y="30" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="28" fill="#fde047">?</text><circle cx="20" cy="20" r="16" fill="none" stroke="#8b5cf6" stroke-width="3"/></svg>',
+reflexo:'<svg viewBox="0 0 40 40"><path d="M23 3L8 23h10l-3 14 17-21H21z" fill="#fde047"/></svg>',
+alvo:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fb7185"/><circle cx="20" cy="20" r="11" fill="#f5f0ff"/><circle cx="20" cy="20" r="6" fill="#fb7185"/><circle cx="20" cy="20" r="2" fill="#f5f0ff"/></svg>'};
+const GAMES=[["velha","Jogo da Velha","Faça uma linha de 3 antes do computador ou de um amigo."],["memoria","Jogo da Memória","Vire as cartas e encontre todos os pares."],["cobrinha","Cobrinha","Coma as frutas e cresça sem bater em nada."],["ppt","Pedra, Papel, Tesoura","Clássico rápido contra o computador."],["numero","Adivinhe o Número","Descubra o número secreto de 1 a 100."],["reflexo","Teste de Reflexo","Quão rápido você clica quando fica verde?"],["alvo","Acerte o Alvo","30 segundos para acertar o máximo de alvos."]];
+$("cards").innerHTML=GAMES.map(([id,t,d])=>`<button class="gc" data-g="${id}"><div class="ic">${ICON[id]}</div><h3>${t}</h3><p>${d}</p><span class="go">Jogar →</span></button>`).join("");
+$("cards").addEventListener("click",e=>{const b=e.target.closest(".gc");if(b)location.hash=b.dataset.g});
+document.querySelectorAll(".back").forEach(b=>b.addEventListener("click",()=>{location.hash=""}));
+const stops=[];
+function route(){
+  const h=location.hash.slice(1);const valid=GAMES.some(g=>g[0]===h);
+  stops.forEach(f=>f());
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===(valid?h:"home")));
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- jogo da velha ---------- */
+let tb,tTurn,tOver,tCpu=true;const tSc=store.get("ttt",{X:0,O:0,E:0});
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const winOf=b=>{for(const l of LINES){const[a,c,d]=l;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return l}return null};
+function tNew(){tb=Array(9).fill("");tTurn="X";tOver=false;tDraw();$("tMsg").textContent=tCpu?"Você é o X":"Vez do X"}
+function tDraw(win){
+  $("ttt").innerHTML=tb.map((v,i)=>`<button data-i="${i}" class="${v.toLowerCase()} ${win&&win.includes(i)?"win":""}" aria-label="Casa ${i+1}">${v}</button>`).join("");
+  $("tX").textContent=tSc.X;$("tO").textContent=tSc.O;$("tE").textContent=tSc.E;
+}
+function tPlay(i){
+  if(tOver||tb[i])return;tb[i]=tTurn;
+  const w=winOf(tb);
+  if(w){tOver=true;tSc[tTurn]++;store.set("ttt",tSc);tDraw(w);$("tMsg").textContent=tCpu?(tTurn==="X"?"Você venceu! 🎉":"O computador venceu"):tTurn+" venceu! 🎉";return}
+  if(tb.every(Boolean)){tOver=true;tSc.E++;store.set("ttt",tSc);tDraw();$("tMsg").textContent="Deu velha!";return}
+  tTurn=tTurn==="X"?"O":"X";tDraw();$("tMsg").textContent=tCpu?(tTurn==="O"?"Computador pensando…":"Sua vez"):"Vez do "+tTurn;
+  if(tCpu&&tTurn==="O")setTimeout(()=>tPlay(cpuMove()),350);
+}
+function mm(b,p){const w=winOf(b);if(w)return b[w[0]]==="O"?10:-10;if(b.every(Boolean))return 0;
+  let best=p==="O"?-99:99;for(let i=0;i<9;i++)if(!b[i]){b[i]=p;const s=mm(b,p==="O"?"X":"O");b[i]="";best=p==="O"?Math.max(best,s):Math.min(best,s)}return best}
+function cpuMove(){
+  const free=tb.map((v,i)=>v?null:i).filter(v=>v!==null);
+  if(Math.random()<.2)return free[Math.floor(Math.random()*free.length)]; // às vezes erra, para dar chance
+  let bi=free[0],bs=-99;for(const i of free){tb[i]="O";const s=mm(tb,"X");tb[i]="";if(s>bs){bs=s;bi=i}}return bi;
+}
+$("ttt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(tCpu&&tTurn==="O")return;tPlay(+b.dataset.i)});
+$("tNew").addEventListener("click",tNew);
+$("tMode").addEventListener("click",()=>{tCpu=!tCpu;$("tMode").textContent="Modo: "+(tCpu?"contra o computador":"2 jogadores");tNew()});
+tNew();
+
+/* ---------- memória ---------- */
+const SYM=["🍇","🍓","🍋","🍉","🍒","🥝","🍑","🍍"];
+let mCards,mOpen,mMoves,mPairs,mLock;
+function mNew(){
+  mCards=[...SYM,...SYM].sort(()=>Math.random()-.5);mOpen=[];mMoves=0;mPairs=0;mLock=false;
+  $("mem").innerHTML=mCards.map((s,i)=>`<button data-i="${i}" aria-label="Carta ${i+1}">${s}</button>`).join("");
+  $("mMsg").textContent="Encontre os pares!";mStats();
+}
+function mStats(){$("mMov").textContent=mMoves;$("mPar").textContent=mPairs+"/8";const b=store.get("mem",null);$("mBest").textContent=b?b+" jogadas":"–"}
+$("mem").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||mLock||b.classList.contains("up")||b.classList.contains("done"))return;
+  b.classList.add("up");mOpen.push(b);
+  if(mOpen.length===2){
+    mMoves++;const[a,c]=mOpen;
+    if(mCards[a.dataset.i]===mCards[c.dataset.i]){
+      a.classList.replace("up","done");c.classList.replace("up","done");mOpen=[];mPairs++;
+      if(mPairs===8){const best=store.get("mem",null);if(!best||mMoves<best)store.set("mem",mMoves);$("mMsg").textContent=`Você venceu em ${mMoves} jogadas! 🎉`}
+    }else{mLock=true;setTimeout(()=>{a.classList.remove("up");c.classList.remove("up");mOpen=[];mLock=false},750)}
+    mStats();
+  }
+});
+$("mNew").addEventListener("click",mNew);mNew();
+
+/* ---------- cobrinha ---------- */
+const cv=$("cv"),cx=cv.getContext("2d"),N=21,CS=cv.width/N;
+let snake,dir,next,food,sScore,sTimer=null;
+$("sBest").textContent=store.get("snake",0);
+function sReset(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};next=dir;sScore=0;$("sSc").textContent=0;placeFood();sDraw()}
+function placeFood(){do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}
+function sDraw(){
+  cx.fillStyle="#12061f";cx.fillRect(0,0,cv.width,cv.height);
+  cx.fillStyle="#1d0d33";for(let i=0;i<N;i++)for(let j=0;j<N;j++)if((i+j)%2)cx.fillRect(i*CS,j*CS,CS,CS);
+  cx.fillStyle="#fb7185";cx.beginPath();cx.arc(food.x*CS+CS/2,food.y*CS+CS/2,CS*.38,0,7);cx.fill();
+  snake.forEach((p,i)=>{cx.fillStyle=i?"#4ade80":"#bbf7d0";const r=4,x=p.x*CS+1,y=p.y*CS+1,s=CS-2;cx.beginPath();cx.roundRect?cx.roundRect(x,y,s,s,r):cx.rect(x,y,s,s);cx.fill()});
+}
+function sStep(){
+  dir=next;const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(p=>p.x===h.x&&p.y===h.y)){sStop();
+    const best=store.get("snake",0);if(sScore>best){store.set("snake",sScore);$("sBest").textContent=sScore;$("sMsg").textContent="Novo recorde! 🎉 "+sScore+" pontos"}else $("sMsg").textContent="Fim de jogo! "+sScore+" pontos";
+    $("sGo").textContent="Jogar de novo";return}
+  snake.unshift(h);
+  if(h.x===food.x&&h.y===food.y){sScore++;$("sSc").textContent=sScore;placeFood()}else snake.pop();
+  sDraw();
+}
+function sStop(){clearInterval(sTimer);sTimer=null}
+function sStart(){sReset();sStop();$("sMsg").textContent="Vai! 🐍";$("sGo").textContent="Recomeçar";sTimer=setInterval(sStep,120)}
+function turn(x,y){if(!sTimer)return;if(x===-dir.x&&y===-dir.y)return;next={x,y}}
+$("sGo").addEventListener("click",sStart);
+document.querySelector(".pad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const[x,y]=b.dataset.d.split(",").map(Number);turn(x,y)});
+document.addEventListener("keydown",e=>{
+  if(location.hash!=="#cobrinha")return;
+  const k={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key.length===1?e.key.toLowerCase():e.key];
+  if(k){e.preventDefault();turn(...k)}
+});
+let tx=0,ty=0;
+cv.addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+cv.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))});
+stops.push(()=>{if(sTimer){sStop();$("sGo").textContent="Começar";$("sMsg").textContent="Use as setas, WASD ou deslize o dedo"}});
+sReset();
+
+/* ---------- pedra papel tesoura ---------- */
+const OPT=[["pedra","✊","Pedra"],["papel","✋","Papel"],["tesoura","✌️","Tesoura"]];
+const BEATS={pedra:"tesoura",papel:"pedra",tesoura:"papel"};
+const pSc=store.get("ppt",{V:0,C:0,E:0});
+const pShow=()=>{$("pV").textContent=pSc.V;$("pC").textContent=pSc.C;$("pE").textContent=pSc.E};
+$("pBtns").innerHTML=OPT.map(([k,e,n])=>`<button data-k="${k}">${e}<small>${n}</small></button>`).join("");
+$("pBtns").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const you=b.dataset.k,cpu=OPT[Math.floor(Math.random()*3)][0];
+  $("pYou").textContent=OPT.find(o=>o[0]===you)[1];$("pCpu").textContent=OPT.find(o=>o[0]===cpu)[1];
+  if(you===cpu){pSc.E++;$("pMsg").textContent="Empate!"}
+  else if(BEATS[you]===cpu){pSc.V++;$("pMsg").textContent="Você ganhou! 🎉"}
+  else{pSc.C++;$("pMsg").textContent="O computador ganhou"}
+  store.set("ppt",pSc);pShow();
+});
+pShow();
+
+/* ---------- adivinhe o número ---------- */
+let nSecret,nTries,nDone;
+function nShowBest(){const b=store.get("num",null);$("nBest").textContent=b?b+" tentativas":"–"}
+function nNew(){nSecret=1+Math.floor(Math.random()*100);nTries=0;nDone=false;$("nT").textContent=0;$("nHist").innerHTML="";$("nMsg").textContent="Pensei em um número de 1 a 100";$("nIn").value="";nShowBest()}
+$("nForm").addEventListener("submit",e=>{
+  e.preventDefault();if(nDone)return;
+  const v=parseInt($("nIn").value,10);
+  if(!(v>=1&&v<=100)){$("nMsg").textContent="Digite um número de 1 a 100";return}
+  nTries++;$("nT").textContent=nTries;
+  const s=document.createElement("span");s.textContent=v+(v<nSecret?" ↑":v>nSecret?" ↓":" ✓");$("nHist").appendChild(s);
+  if(v===nSecret){nDone=true;$("nMsg").textContent=`Acertou em ${nTries} tentativas! 🎉`;const b=store.get("num",null);if(!b||nTries<b)store.set("num",nTries);nShowBest()}
+  else $("nMsg").textContent=v<nSecret?"É maior! ⬆️":"É menor! ⬇️";
+  $("nIn").value="";$("nIn").focus();
+});
+$("nNew").addEventListener("click",nNew);nNew();
+
+/* ---------- reflexo ---------- */
+let rState="idle",rT0=0,rTo=null;const rx=$("rx");
+const rBest=()=>{const b=store.get("rx",null);$("rBest").textContent=b?b+" ms":"–"};
+rx.addEventListener("click",()=>{
+  if(rState==="idle"||rState==="done"){rState="wait";rx.className="rx wait";rx.textContent="Espere o verde…";rTo=setTimeout(()=>{rState="go";rx.className="rx go";rx.textContent="CLIQUE!";rT0=performance.now()},1200+Math.random()*2800)}
+  else if(rState==="wait"){clearTimeout(rTo);rState="done";rx.className="rx";rx.textContent="Cedo demais! 😅 Clique para tentar de novo"}
+  else if(rState==="go"){const ms=Math.round(performance.now()-rT0);rState="done";rx.className="rx";rx.textContent=ms+" ms – clique para jogar de novo";$("rLast").textContent=ms+" ms";const b=store.get("rx",null);if(!b||ms<b)store.set("rx",ms);rBest()}
+});
+stops.push(()=>{clearTimeout(rTo);rState="idle";rx.className="rx";rx.textContent="Clique para começar"});
+rBest();
+
+/* ---------- acerte o alvo ---------- */
+let aScore=0,aTime=30,aCur=-1,aTick=null,aMove=null;
+$("wm").innerHTML=Array.from({length:9},(_,i)=>`<button data-i="${i}" aria-label="Buraco ${i+1}"></button>`).join("");
+const holes=[...$("wm").children];
+$("aBest").textContent=store.get("alvo",0);
+function aShow(){holes.forEach(h=>h.classList.remove("on"));let n;do{n=Math.floor(Math.random()*9)}while(n===aCur);aCur=n;holes[n].classList.add("on")}
+function aEnd(){clearInterval(aTick);clearInterval(aMove);aTick=aMove=null;holes.forEach(h=>h.classList.remove("on"));aCur=-1}
+function aStart(){
+  aEnd();aScore=0;aTime=30;$("aSc").textContent=0;$("aT").textContent=30;$("aMsg").textContent="Vai! 🎯";$("aGo").textContent="Recomeçar";aShow();
+  aMove=setInterval(aShow,800);
+  aTick=setInterval(()=>{aTime--;$("aT").textContent=aTime;if(aTime<=0){aEnd();const b=store.get("alvo",0);if(aScore>b){store.set("alvo",aScore);$("aBest").textContent=aScore;$("aMsg").textContent="Novo recorde! 🎉 "+aScore+" alvos"}else $("aMsg").textContent="Tempo esgotado! "+aScore+" alvos";$("aGo").textContent="Jogar de novo"}},1000);
+}
+$("wm").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!aTick||!b.classList.contains("on"))return;aScore++;$("aSc").textContent=aScore;clearInterval(aMove);aShow();aMove=setInterval(aShow,Math.max(450,800-aScore*12))});
+$("aGo").addEventListener("click",aStart);
+stops.push(()=>{if(aTick){aEnd();$("aGo").textContent="Começar";$("aMsg").textContent="Acerte o máximo de alvos em 30 segundos"}});
+
+route();
+}
+</script>
+</body>
+</html>
